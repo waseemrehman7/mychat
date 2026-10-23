@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Chat</title>
+    <style>
+      body {
+        max-width: 600px;
+        margin: 2rem auto;
+        font-family: sans-serif;
+      }
+
+      #box {
+        width: 80%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="log"></div>
+    <input id="box" placeholder="Say something..." />
+    <button id="send">Send</button>
+    <script>
+      const history = [];
+      const log = document.getElementById('log');
+      const box = document.getElementById('box');
+
+      function add(role, text) {
+        const p = document.createElement('p');
+        p.textContent = role + ': ' + text;
+        log.appendChild(p);
+      }
+
+      async function send() {
+        const text = box.value.trim();
+        if (!text) return;
+        box.value = '';
+        history.push({ role: 'user', content: text });
+        add('You', text);
+        const r = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history }),
+        });
+        const { reply } = await r.json();
+        history.push({ role: 'assistant', content: reply });
+        add('AI', reply);
+      }
+
+      document.getElementById('send').onclick = send;
+      box.onkeydown = e => { if (e.key === 'Enter') send(); };
+    </script>
+  </body>
+</html>

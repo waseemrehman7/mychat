@@ -1,0 +1,19 @@
+# environment
+.env
+.env.*
+!.env.example
+
+# dependencies
+node_modules/
+
+# editor and OS junk
+.vscode/
+.DS_Store
+**/.DS_Store
+
+# recovery/backups
+.recovery-backup/
+
+# logs
+npm-debug.log*
+
